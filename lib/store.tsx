@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   getProducer,
   getUnitPrice,
@@ -71,6 +71,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
   ])
   const [fulfillment, setFulfillmentState] = useState<Record<string, Fulfillment>>({})
   const [orders, setOrders] = useState<Order[]>(initialOrders)
+  const [storageReady, setStorageReady] = useState(false)
+
+  // Persistencia local para que el prototipo conserve las compras al recargar.
+  // En producción estos datos deben guardarse en la API y en SQL Server.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('agroquisqueya-commerce-v1')
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<{ cart: CartItem[]; products: Product[]; orders: Order[]; fulfillment: Record<string, Fulfillment> }>
+        if (Array.isArray(parsed.cart)) setCart(parsed.cart)
+        if (Array.isArray(parsed.products)) setProducts(parsed.products)
+        if (Array.isArray(parsed.orders)) setOrders(parsed.orders)
+        if (parsed.fulfillment && typeof parsed.fulfillment === 'object') setFulfillmentState(parsed.fulfillment)
+      }
+    } catch {
+      window.localStorage.removeItem('agroquisqueya-commerce-v1')
+    } finally {
+      setStorageReady(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!storageReady) return
+    try {
+      window.localStorage.setItem('agroquisqueya-commerce-v1', JSON.stringify({ cart, products, orders, fulfillment }))
+    } catch {
+      // El prototipo sigue funcionando aunque el navegador bloquee el almacenamiento local.
+    }
+  }, [storageReady, cart, products, orders, fulfillment])
 
   const saveProduct = useCallback((product: Product) => {
     setProducts((prev) => {
@@ -112,6 +141,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const placeOrders = useCallback(
     (address: string) => {
+      if (cart.length === 0) return []
+      for (const item of cart) {
+        const product = products.find((p) => p.id === item.productId)
+        if (!product || !product.active || item.qty <= 0 || item.qty > product.stock) return []
+      }
       const groups = new Map<string, CartItem[]>()
       for (const item of cart) {
         const product = products.find((p) => p.id === item.productId)

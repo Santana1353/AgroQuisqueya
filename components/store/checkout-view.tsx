@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { ArrowLeft, CheckCircle2, CreditCard, Lock, Store, Truck } from 'lucide-react'
+import { toast } from 'sonner'
+import { ArrowLeft, CheckCircle2, CreditCard, Info, Store, Truck } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -14,7 +14,6 @@ import { useApp } from '@/lib/store'
 import { useCartGroups } from '@/lib/use-cart-groups'
 
 export function CheckoutView() {
-  const router = useRouter()
   const { profile, placeOrders } = useApp()
   const { groups, subtotal, delivery, total, savings, needsAddress } = useCartGroups()
   const [address, setAddress] = useState(profile.address)
@@ -52,7 +51,12 @@ export function CheckoutView() {
     e.preventDefault()
     setProcessing(true)
     setTimeout(() => {
-      setPlaced(placeOrders(address))
+      const created = placeOrders(address)
+      if (created.length === 0) {
+        toast.error('No se pudo crear el pedido. Verifica que los productos sigan activos y tengan inventario suficiente.')
+      } else {
+        setPlaced(created)
+      }
       setProcessing(false)
     }, 1200)
   }
@@ -95,32 +99,20 @@ export function CheckoutView() {
           </section>
 
           <section className="rounded-xl border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Tarjeta de crédito o débito</h2>
+            <div className="flex items-center gap-2">
               <CreditCard className="size-5 text-muted-foreground" aria-hidden="true" />
+              <h2 className="font-semibold">Método de pago</h2>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="col-span-2 flex flex-col gap-2">
-                <Label htmlFor="titular">Nombre en la tarjeta</Label>
-                <Input id="titular" required defaultValue={profile.name} autoComplete="cc-name" />
-              </div>
-              <div className="col-span-2 flex flex-col gap-2">
-                <Label htmlFor="numero">Número de tarjeta</Label>
-                <Input id="numero" required inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" maxLength={19} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="vence">Vencimiento</Label>
-                <Input id="vence" required autoComplete="cc-exp" placeholder="MM/AA" maxLength={5} />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="cvc">CVC</Label>
-                <Input id="cvc" required inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} />
-              </div>
+            <div className="mt-3 rounded-lg border border-dashed bg-muted/40 p-4">
+              <p className="font-medium">Pago de demostración</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Esta versión registra la compra como pagada para probar el flujo. Todavía no está conectada a una pasarela bancaria y no debes introducir datos reales de tarjetas.
+              </p>
+              <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                En la versión final se integrará una pasarela de pago segura. Los datos de tarjetas no se almacenarán en AgroQuisqueya.
+              </p>
             </div>
-            <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Lock className="size-3.5" aria-hidden="true" />
-              Pago procesado de forma segura por nuestra pasarela. No guardamos los datos de tu tarjeta.
-            </p>
           </section>
         </div>
 
