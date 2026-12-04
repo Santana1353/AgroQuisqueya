@@ -2,12 +2,7 @@
 'use client'
 
 import { useLocalStorage } from '@/lib/use-local-storage'
-
-import {
-  getUsers,
-  saveUsers,
-  type DemoUser,
-} from '@/lib/auth'
+import { getUsers, saveUsers, type DemoUser } from '@/lib/auth'
 
 import {
   createContext,
@@ -22,12 +17,14 @@ import {
 import {
   getProducer,
   getUnitPrice,
+  getStatusFlow,
   initialOrders,
   initialProducts,
   type BuyerType,
   type Fulfillment,
   type Order,
   type OrderStatus,
+  type PaymentMethod,
   type Product,
   type Role,
 } from '@/lib/data'
@@ -67,18 +64,34 @@ type AppState = {
   logout: () => void
   profile: UserProfile
   updateProfile: (profile: UserProfile) => void
+
   products: Product[]
   saveProduct: (product: Product) => void
   deleteProduct: (id: string) => void
+
   cart: CartItem[]
   addToCart: (productId: string, qty: number) => void
   setCartQty: (productId: string, qty: number) => void
   removeFromCart: (productId: string) => void
+
   fulfillment: Record<string, Fulfillment>
-  setFulfillment: (producerId: string, value: Fulfillment) => void
+  setFulfillment: (
+    producerId: string,
+    value: Fulfillment
+  ) => void
+
   orders: Order[]
-  placeOrders: (address: string) => string[]
-  updateOrderStatus: (id: string, status: OrderStatus) => void
+  placeOrders: (
+    address: string,
+    paymentMethod?: PaymentMethod
+  ) => string[]
+
+  updateOrderStatus: (
+    id: string,
+    status: OrderStatus
+  ) => void
+
+  confirmOrderPayment: (id: string) => void
   settleOrders: (ids: string[]) => void
 }
 
@@ -120,7 +133,7 @@ export function AppProvider({
       }
     : emptyProfile
 
-  // VERIFICAR QUE LA CUENTA SIGA ACTIVA
+  // VERIFICAR CUENTA ACTIVA
 
   useEffect(() => {
     if (!sessionLoaded) return
@@ -190,7 +203,7 @@ export function AppProvider({
     setCurrentUser(null)
   }, [setCurrentUser])
 
-  // ACTUALIZAR PERFIL Y REGISTRO DEL USUARIO
+  // ACTUALIZAR PERFIL
 
   const updateProfile = useCallback(
     (newProfile: UserProfile) => {
@@ -216,13 +229,14 @@ export function AppProvider({
         address: newProfile.address,
       }
 
-      const updatedUsers = users.map((user) =>
-        user.id === updatedUser.id
-          ? updatedUser
-          : user
+      saveUsers(
+        users.map((user) =>
+          user.id === updatedUser.id
+            ? updatedUser
+            : user
+        )
       )
 
-      saveUsers(updatedUsers)
       setCurrentUser(updatedUser)
     },
     [currentUser, setCurrentUser]
@@ -247,7 +261,7 @@ export function AppProvider({
   const [storageReady, setStorageReady] =
     useState(false)
 
-  // RECUPERAR LOS DATOS COMERCIALES
+  // RECUPERAR DATOS GUARDADOS
 
   useEffect(() => {
     try {
@@ -292,7 +306,7 @@ export function AppProvider({
     }
   }, [])
 
-  // GUARDAR LOS DATOS COMERCIALES
+  // GUARDAR DATOS COMERCIALES
 
   useEffect(() => {
     if (!storageReady) return
@@ -321,38 +335,58 @@ export function AppProvider({
     fulfillment,
   ])
 
-  // GUARDAR Y EDITAR PRODUCTOS
+  // GUARDAR PRODUCTO
 
-  const saveProduct = useCallback((product: Product) => {
-    setProducts((prev) => {
-      const exists = prev.some(
-        (p) => p.id === product.id
+  const saveProduct = useCallback(
+    (product: Product) => {
+      setProducts((prev) => {
+        const exists = prev.some(
+          (p) => p.id === product.id
+        )
+
+        return exists
+          ? prev.map((p) =>
+              p.id === product.id ? product : p
+            )
+          : [product, ...prev]
+      })
+    },
+    []
+  )
+
+  // ELIMINAR PRODUCTO
+
+  const deleteProduct = useCallback(
+    (id: string) => {
+      setProducts((prev) =>
+        prev.filter((p) => p.id !== id)
       )
 
-      return exists
-        ? prev.map((p) =>
-            p.id === product.id ? product : p
-          )
-        : [product, ...prev]
-    })
-  }, [])
-
-  // ELIMINAR PRODUCTOS
-
-  const deleteProduct = useCallback((id: string) => {
-    setProducts((prev) =>
-      prev.filter((p) => p.id !== id)
-    )
-
-    setCart((prev) =>
-      prev.filter((c) => c.productId !== id)
-    )
-  }, [])
+      setCart((prev) =>
+        prev.filter((c) => c.productId !== id)
+      )
+    },
+    []
+  )
 
   // AGREGAR PRODUCTOS AL CARRITO
 
   const addToCart = useCallback(
     (productId: string, qty: number) => {
+      const product = products.find(
+        (p) => p.id === productId
+      )
+
+      if (
+        !product ||
+        !product.active ||
+        !Number.isInteger(qty) ||
+        qty <= 0 ||
+        product.stock <= 0
+      ) {
+        return
+      }
+
       setCart((prev) => {
         const existing = prev.find(
           (c) => c.productId === productId
@@ -361,37 +395,74 @@ export function AppProvider({
         if (existing) {
           return prev.map((c) =>
             c.productId === productId
-              ? { ...c, qty: c.qty + qty }
+              ? {
+                  ...c,
+                  qty: Math.min(
+                    c.qty + qty,
+                    product.stock
+                  ),
+                }
               : c
           )
         }
 
-        return [...prev, { productId, qty }]
+        return [
+          ...prev,
+          {
+            productId,
+            qty: Math.min(qty, product.stock),
+          },
+        ]
       })
     },
-    []
+    [products]
   )
 
-  // MODIFICAR CANTIDAD EN EL CARRITO
+  // ACTUALIZAR CANTIDAD DEL CARRITO
 
   const setCartQty = useCallback(
     (productId: string, qty: number) => {
+      if (!Number.isInteger(qty)) return
+
+      if (qty <= 0) {
+        setCart((prev) =>
+          prev.filter(
+            (c) => c.productId !== productId
+          )
+        )
+        return
+      }
+
+      const product = products.find(
+        (p) => p.id === productId
+      )
+
+      if (!product || !product.active) return
+
+      if (product.stock <= 0) {
+        setCart((prev) =>
+          prev.filter(
+            (c) => c.productId !== productId
+          )
+        )
+        return
+      }
+
       setCart((prev) =>
-        qty <= 0
-          ? prev.filter(
-              (c) => c.productId !== productId
-            )
-          : prev.map((c) =>
-              c.productId === productId
-                ? { ...c, qty }
-                : c
-            )
+        prev.map((c) =>
+          c.productId === productId
+            ? {
+                ...c,
+                qty: Math.min(qty, product.stock),
+              }
+            : c
+        )
       )
     },
-    []
+    [products]
   )
 
-  // ELIMINAR PRODUCTOS DEL CARRITO
+  // ELIMINAR DEL CARRITO
 
   const removeFromCart = useCallback(
     (productId: string) => {
@@ -416,10 +487,16 @@ export function AppProvider({
     []
   )
 
-  // REALIZAR PEDIDOS
+  // CREAR PEDIDOS
 
   const placeOrders = useCallback(
-    (address: string) => {
+    (
+      address: string,
+      paymentMethod?: PaymentMethod
+    ): string[] => {
+
+      if (!authReady || !storageReady) return []
+
       if (
         !currentUser ||
         currentUser.role !== 'comprador'
@@ -427,17 +504,33 @@ export function AppProvider({
         return []
       }
 
-      const registeredUser = getUsers().find(
+      const users = getUsers()
+
+      const registeredUser = users.find(
         (u) => u.id === currentUser.id
       )
 
-      if (!registeredUser || !registeredUser.active) {
+      if (
+        !registeredUser ||
+        !registeredUser.active ||
+        registeredUser.role !== 'comprador'
+      ) {
+        return []
+      }
+
+      // VALIDAR MÉTODO DE PAGO
+
+      if (
+        paymentMethod !== 'efectivo' &&
+        paymentMethod !== 'transferencia' &&
+        paymentMethod !== 'tarjeta'
+      ) {
         return []
       }
 
       if (cart.length === 0) return []
 
-      // Validar productos y existencias
+      // VALIDAR PRODUCTOS E INVENTARIO
 
       for (const item of cart) {
         const product = products.find(
@@ -447,67 +540,134 @@ export function AppProvider({
         if (
           !product ||
           !product.active ||
+          !Number.isInteger(item.qty) ||
           item.qty <= 0 ||
           item.qty > product.stock
         ) {
           return []
         }
+
+        const producerUser = users.find(
+          (u) => u.id === product.producerId
+        )
+
+        if (
+          !producerUser ||
+          !producerUser.active ||
+          producerUser.role !== 'productor'
+        ) {
+          return []
+        }
       }
 
-      // Agrupar productos por productor
+      // AGRUPAR PRODUCTOS POR PRODUCTOR
 
       const groups = new Map<string, CartItem[]>()
 
       for (const item of cart) {
         const product = products.find(
           (p) => p.id === item.productId
+        )!
+
+        groups.set(
+          product.producerId,
+          [
+            ...(groups.get(product.producerId) ?? []),
+            item,
+          ]
         )
-
-        if (!product) continue
-
-        groups.set(product.producerId, [
-          ...(groups.get(product.producerId) ?? []),
-          item,
-        ])
       }
 
       const created: Order[] = []
 
       let seq = 10500 + orders.length
 
+      // CREAR UN PEDIDO POR PRODUCTOR
+
       for (const [producerId, items] of groups) {
+
         const producer = getProducer(producerId)
 
-        const mode: Fulfillment =
-          fulfillment[producerId] ??
-          (producer?.offersDelivery
-            ? 'delivery'
-            : 'pickup')
+        if (!producer) return []
 
-        created.push({
+        const selectedMode = fulfillment[producerId]
+
+        let mode: Fulfillment
+
+        if (
+          selectedMode === 'delivery' &&
+          producer.offersDelivery
+        ) {
+          mode = 'delivery'
+        } else if (
+          selectedMode === 'pickup' &&
+          producer.offersPickup
+        ) {
+          mode = 'pickup'
+        } else if (producer.offersDelivery) {
+          mode = 'delivery'
+        } else if (producer.offersPickup) {
+          mode = 'pickup'
+        } else {
+          return []
+        }
+
+        if (
+          mode === 'delivery' &&
+          !address.trim()
+        ) {
+          return []
+        }
+
+        if (
+          mode === 'pickup' &&
+          !producer.pickupAddress.trim()
+        ) {
+          return []
+        }
+
+        if (
+          mode === 'delivery' &&
+          (
+            !Number.isFinite(producer.deliveryFee) ||
+            producer.deliveryFee < 0
+          )
+        ) {
+          return []
+        }
+
+        while (
+          orders.some((o) => o.id === `AQ-${seq}`) ||
+          created.some((o) => o.id === `AQ-${seq}`)
+        ) {
+          seq++
+        }
+
+        const newOrder: Order = {
           id: `AQ-${seq++}`,
 
-          buyerId: currentUser.id,
-
-          buyerName: currentUser.name,
-
-          buyerType: currentUser.buyerType,
+          buyerId: registeredUser.id,
+          buyerName: registeredUser.name,
+          buyerType: registeredUser.buyerType,
 
           producerId,
 
           date: new Date().toISOString(),
 
-          items: items.map((i) => {
+          items: items.map((item) => {
             const product = products.find(
-              (p) => p.id === i.productId
+              (p) => p.id === item.productId
             )!
 
             return {
               productId: product.id,
               name: product.name,
               unit: product.unit,
-              qty: i.qty,
-              unitPrice: getUnitPrice(product, i.qty),
+              qty: item.qty,
+              unitPrice: getUnitPrice(
+                product,
+                item.qty
+              ),
             }
           }),
 
@@ -515,89 +675,267 @@ export function AppProvider({
 
           deliveryFee:
             mode === 'delivery'
-              ? (producer?.deliveryFee ?? 0)
+              ? producer.deliveryFee
               : 0,
 
           address:
             mode === 'delivery'
-              ? address
-              : (producer?.pickupAddress ?? ''),
+              ? address.trim()
+              : producer.pickupAddress,
+
+          // TODOS LOS PEDIDOS COMIENZAN PENDIENTES
 
           status: 'pendiente',
-          paid: true,
+
+          // MÉTODO Y ESTADO DEL PAGO
+
+          paymentMethod,
+
+          paid: paymentMethod !== 'efectivo',
+
           settled: false,
-        })
+        }
+
+        created.push(newOrder)
       }
 
-      // Actualizar existencias
+      if (created.length === 0) return []
+
+      // DESCONTAR INVENTARIO
 
       setProducts((prev) =>
-        prev.map((p) => {
+        prev.map((product) => {
           const item = cart.find(
-            (c) => c.productId === p.id
+            (c) => c.productId === product.id
           )
 
           return item
             ? {
-                ...p,
+                ...product,
                 stock: Math.max(
                   0,
-                  p.stock - item.qty
+                  product.stock - item.qty
                 ),
               }
-            : p
+            : product
         })
       )
 
-      // Guardar pedidos y limpiar carrito
+      // GUARDAR PEDIDOS
 
-      setOrders((prev) => [...created, ...prev])
+      setOrders((prev) => [
+        ...created,
+        ...prev,
+      ])
+
+      // LIMPIAR CARRITO
 
       setCart([])
       setFulfillmentState({})
 
-      return created.map((o) => o.id)
+      return created.map((order) => order.id)
     },
     [
+      authReady,
+      storageReady,
       cart,
       products,
-      orders.length,
+      orders,
       fulfillment,
       currentUser,
     ]
   )
 
-  // ACTUALIZAR ESTADO DE PEDIDOS
+  // ACTUALIZAR ESTADO DEL PEDIDO
 
   const updateOrderStatus = useCallback(
     (id: string, status: OrderStatus) => {
+
+      if (
+        !currentUser ||
+        currentUser.role !== 'productor'
+      ) {
+        return
+      }
+
+      const registeredUser = getUsers().find(
+        (u) => u.id === currentUser.id
+      )
+
+      if (
+        !registeredUser?.active ||
+        registeredUser.role !== 'productor'
+      ) {
+        return
+      }
+
+      const order = orders.find(
+        (o) => o.id === id
+      )
+
+      if (
+        !order ||
+        order.producerId !== currentUser.id ||
+        order.status === 'entregado' ||
+        order.status === 'cancelado'
+      ) {
+        return
+      }
+
+      const flow = getStatusFlow(order.fulfillment)
+
+      const currentIndex = flow.indexOf(
+        order.status
+      )
+
+      // SOLO PERMITIR AVANZAR AL SIGUIENTE ESTADO
+
+      if (status === 'cancelado') {
+        if (order.status !== 'pendiente') return
+      } else if (
+        currentIndex < 0 ||
+        flow[currentIndex + 1] !== status
+      ) {
+        return
+      }
+
+      // CONFIRMAR EL EFECTIVO ANTES DE FINALIZAR
+
+      if (
+        status === 'entregado' &&
+        order.paymentMethod === 'efectivo' &&
+        !order.paid
+      ) {
+        return
+      }
+
+      // DEVOLVER INVENTARIO SI SE CANCELA
+
+      if (status === 'cancelado') {
+        setProducts((prev) =>
+          prev.map((product) => {
+            const item = order.items.find(
+              (i) => i.productId === product.id
+            )
+
+            return item
+              ? {
+                  ...product,
+                  stock: product.stock + item.qty,
+                }
+              : product
+          })
+        )
+      }
+
       setOrders((prev) =>
         prev.map((o) =>
           o.id === id
-            ? { ...o, status }
+            ? {
+                ...o,
+                status,
+                paid:
+                  status === 'cancelado'
+                    ? false
+                    : o.paid,
+              }
             : o
         )
       )
     },
-    []
+    [currentUser, orders]
   )
 
-  // LIQUIDACIÓN DE PEDIDOS
+  // CONFIRMAR RECEPCIÓN DEL PAGO EN EFECTIVO
+
+  const confirmOrderPayment = useCallback(
+    (id: string) => {
+
+      if (
+        !currentUser ||
+        currentUser.role !== 'productor'
+      ) {
+        return
+      }
+
+      const registeredUser = getUsers().find(
+        (u) => u.id === currentUser.id
+      )
+
+      if (
+        !registeredUser?.active ||
+        registeredUser.role !== 'productor'
+      ) {
+        return
+      }
+
+      setOrders((prev) =>
+        prev.map((order) => {
+
+          if (
+            order.id !== id ||
+            order.producerId !== currentUser.id ||
+            order.paymentMethod !== 'efectivo' ||
+            order.paid ||
+            ![
+              'en_camino',
+              'listo_recoger',
+              'entregado',
+            ].includes(order.status)
+          ) {
+            return order
+          }
+
+          return {
+            ...order,
+            paid: true,
+          }
+        })
+      )
+    },
+    [currentUser]
+  )
+
+  // LIQUIDACIONES
 
   const settleOrders = useCallback(
     (ids: string[]) => {
+
+      if (
+        !currentUser ||
+        currentUser.role !== 'admin'
+      ) {
+        return
+      }
+
+      const registeredUser = getUsers().find(
+        (u) => u.id === currentUser.id
+      )
+
+      if (
+        !registeredUser?.active ||
+        registeredUser.role !== 'admin'
+      ) {
+        return
+      }
+
       setOrders((prev) =>
-        prev.map((o) =>
-          ids.includes(o.id)
-            ? { ...o, settled: true }
-            : o
+        prev.map((order) =>
+          ids.includes(order.id) &&
+          order.status === 'entregado' &&
+          order.paid
+            ? {
+                ...order,
+                settled: true,
+              }
+            : order
         )
       )
     },
-    []
+    [currentUser]
   )
 
-  // INFORMACIÓN DISPONIBLE EN TODA LA APLICACIÓN
+  // INFORMACIÓN DISPONIBLE EN LA APLICACIÓN
 
   const value = useMemo<AppState>(
     () => ({
@@ -621,6 +959,7 @@ export function AppProvider({
       orders,
       placeOrders,
       updateOrderStatus,
+      confirmOrderPayment,
       settleOrders,
     }),
     [
@@ -644,6 +983,7 @@ export function AppProvider({
       orders,
       placeOrders,
       updateOrderStatus,
+      confirmOrderPayment,
       settleOrders,
     ]
   )
