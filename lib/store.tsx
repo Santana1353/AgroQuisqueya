@@ -22,6 +22,7 @@ import {
   initialProducts,
   type BuyerType,
   type Fulfillment,
+  type GeoPoint,
   type Order,
   type OrderStatus,
   type PaymentMethod,
@@ -83,13 +84,15 @@ type AppState = {
   orders: Order[]
   placeOrders: (
     address: string,
-    paymentMethod?: PaymentMethod
+    paymentMethod?: PaymentMethod,
+    destinationLocation?: GeoPoint
   ) => string[]
 
   updateOrderStatus: (
     id: string,
     status: OrderStatus
   ) => void
+  cancelOrder: (id: string) => boolean
 
   confirmOrderPayment: (id: string) => void
   settleOrders: (ids: string[]) => void
@@ -492,7 +495,8 @@ export function AppProvider({
   const placeOrders = useCallback(
     (
       address: string,
-      paymentMethod?: PaymentMethod
+      paymentMethod?: PaymentMethod,
+      destinationLocation?: GeoPoint
     ): string[] => {
 
       if (!authReady || !storageReady) return []
@@ -614,7 +618,16 @@ export function AppProvider({
 
         if (
           mode === 'delivery' &&
-          !address.trim()
+          (
+            !address.trim() ||
+            !destinationLocation ||
+            !Number.isFinite(destinationLocation.latitude) ||
+            !Number.isFinite(destinationLocation.longitude) ||
+            destinationLocation.latitude < -90 ||
+            destinationLocation.latitude > 90 ||
+            destinationLocation.longitude < -180 ||
+            destinationLocation.longitude > 180
+          )
         ) {
           return []
         }
@@ -683,6 +696,13 @@ export function AppProvider({
               ? address.trim()
               : producer.pickupAddress,
 
+          // Coordenadas guardadas para el seguimiento del pedido.
+          producerLocation: producer.location,
+          destinationLocation:
+            mode === 'delivery'
+              ? destinationLocation
+              : producer.location,
+
           // TODOS LOS PEDIDOS COMIENZAN PENDIENTES
 
           status: 'pendiente',
@@ -747,6 +767,80 @@ export function AppProvider({
   )
 
   // ACTUALIZAR ESTADO DEL PEDIDO
+
+  const cancelOrder = useCallback(
+    (id: string): boolean => {
+      if (
+        !currentUser ||
+        currentUser.role !== 'comprador'
+      ) {
+        return false
+      }
+
+      const registeredUser = getUsers().find(
+        (user) => user.id === currentUser.id
+      )
+
+      if (
+        !registeredUser?.active ||
+        registeredUser.role !== 'comprador'
+      ) {
+        return false
+      }
+
+      const order = orders.find(
+        (item) => item.id === id
+      )
+
+      // Solo el propietario puede cancelar
+      // y únicamente mientras esté pendiente.
+
+      if (
+        !order ||
+        order.buyerId !== currentUser.id ||
+        order.status !== 'pendiente'
+      ) {
+        return false
+      }
+
+      // Devolver los productos al inventario.
+
+      setProducts((previous) =>
+        previous.map((product) => {
+          const item = order.items.find(
+            (i) => i.productId === product.id
+          )
+
+          return item
+            ? {
+                ...product,
+                stock: product.stock + item.qty,
+              }
+            : product
+        })
+      )
+
+      // Actualizar el pedido.
+
+      setOrders((previous) =>
+        previous.map((item) =>
+          item.id === id &&
+          item.buyerId === currentUser.id &&
+          item.status === 'pendiente'
+            ? {
+                ...item,
+                status: 'cancelado',
+                paid: false,
+                settled: false,
+              }
+            : item
+        )
+      )
+
+      return true
+    },
+    [currentUser, orders]
+  )
 
   const updateOrderStatus = useCallback(
     (id: string, status: OrderStatus) => {
@@ -959,6 +1053,7 @@ export function AppProvider({
       orders,
       placeOrders,
       updateOrderStatus,
+      cancelOrder,
       confirmOrderPayment,
       settleOrders,
     }),
@@ -983,6 +1078,7 @@ export function AppProvider({
       orders,
       placeOrders,
       updateOrderStatus,
+      cancelOrder,
       confirmOrderPayment,
       settleOrders,
     ]

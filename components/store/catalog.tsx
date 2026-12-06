@@ -2,7 +2,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Search, SearchX, RotateCcw } from 'lucide-react'
+
+import {
+  Search,
+  SearchX,
+  RotateCcw,
+  MapPin,
+  Map as MapIcon,
+} from 'lucide-react'
 
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -24,6 +31,12 @@ import {
 import { getUsers } from '@/lib/auth'
 import { useApp } from '@/lib/store'
 import { ProductCard } from '@/components/store/product-card'
+
+import {
+  AgroMap,
+  type AgroMapLocation,
+} from '@/components/shared/agro-map'
+
 import { cn } from '@/lib/utils'
 
 const sortOptions = [
@@ -45,6 +58,64 @@ const sortOptions = [
   },
 ]
 
+// Coordenadas aproximadas de demostración
+
+const municipalityCoordinates: Record<
+  string,
+  [number, number]
+> = {
+  constanza: [18.9092, -70.7449],
+  moca: [19.3935, -70.5259],
+  bani: [18.2796, -70.3319],
+  jarabacoa: [19.1218, -70.6422],
+  barahona: [18.2085, -71.1008],
+  'santa cruz de barahona': [18.2085, -71.1008],
+  'la vega': [19.2221, -70.5296],
+  santiago: [19.4517, -70.6970],
+  'santo domingo': [18.4861, -69.9312],
+  azua: [18.4532, -70.7349],
+  'san juan': [18.8059, -71.2299],
+  'monte plata': [18.8070, -69.7830],
+}
+
+const provinceCoordinates: Record<
+  string,
+  [number, number]
+> = {
+  barahona: [18.2085, -71.1008],
+  'la vega': [19.2221, -70.5296],
+  santiago: [19.4517, -70.6970],
+  espaillat: [19.3935, -70.5259],
+  peravia: [18.2796, -70.3319],
+  'san juan': [18.8059, -71.2299],
+  'monte plata': [18.8070, -69.7830],
+  azua: [18.4532, -70.7349],
+  'santo domingo': [18.4861, -69.9312],
+  'distrito nacional': [18.4861, -69.9312],
+  'san cristobal': [18.4167, -70.1092],
+  'san pedro de macoris': [18.4616, -69.2972],
+  'la romana': [18.4273, -68.9728],
+  'la altagracia': [18.6150, -68.7079],
+  'puerto plata': [19.7934, -70.6884],
+  duarte: [19.3000, -70.2526],
+  samana: [19.2056, -69.3369],
+  'maria trinidad sanchez': [19.3832, -69.8474],
+  'hermanas mirabal': [19.3776, -70.4176],
+  'sanchez ramirez': [19.0527, -70.1494],
+  'monsenor nouel': [18.9369, -70.4092],
+  'el seibo': [18.7656, -69.0389],
+  'hato mayor': [18.7628, -69.2568],
+  'san jose de ocoa': [18.5466, -70.5063],
+  'elias pina': [18.8770, -71.7020],
+  independencia: [18.4923, -71.8502],
+  bahoruco: [18.4814, -71.4197],
+  pedernales: [18.0384, -71.7440],
+  dajabon: [19.5488, -71.7083],
+  'monte cristi': [19.8483, -71.6450],
+  'santiago rodriguez': [19.4770, -71.3410],
+  valverde: [19.5519, -71.0781],
+}
+
 function normalizeText(value: string) {
   return value
     .normalize('NFD')
@@ -59,13 +130,17 @@ export function Catalog() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('todas')
   const [province, setProvince] = useState('todas')
-  const [producerFilter, setProducerFilter] = useState('todos')
+  const [producerFilter, setProducerFilter] =
+    useState('todos')
+
   const [sort, setSort] = useState('relevancia')
 
   const [ready, setReady] = useState(false)
   const [revision, setRevision] = useState(0)
 
-  // Actualizar los datos cuando se regresa al catálogo
+  const [showMap, setShowMap] = useState(false)
+
+  // Actualizar datos del catálogo
 
   useEffect(() => {
     setReady(true)
@@ -110,7 +185,7 @@ export function Catalog() {
     ])
   )
 
-  // Provincias de los productores registrados
+  // Provincias disponibles
 
   const allProvinces = Array.from(
     new Set([
@@ -157,27 +232,63 @@ export function Catalog() {
     })),
   ]
 
+  // Preparar ubicaciones del mapa
+
+  const mapLocations: AgroMapLocation[] = []
+
+  const selectedProducers = filteredProducers.filter(
+    (producer) =>
+      producerFilter === 'todos' ||
+      producer.id === producerFilter
+  )
+
+  for (const producer of selectedProducers) {
+    const town = normalizeText(producer.town)
+    const producerProvince = normalizeText(
+      producer.province
+    )
+
+    const coordinates =
+      municipalityCoordinates[town] ??
+      provinceCoordinates[producerProvince]
+
+    // No mostrar ubicaciones desconocidas
+
+    if (!coordinates) continue
+
+    const location: AgroMapLocation = {
+      id: producer.id,
+      name: producer.name,
+      latitude: coordinates[0],
+      longitude: coordinates[1],
+      type: 'productor',
+      description: [
+        producer.town,
+        producer.province,
+        'Ubicación aproximada de demostración',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    }
+
+    mapLocations.push(location)
+  }
+
   // Filtrar productos
 
   const search = normalizeText(query)
 
   let visible = ready
     ? products.filter((product) => {
-        // Ocultar productos desactivados o agotados
-
         if (!product.active || product.stock <= 0) {
           return false
         }
-
-        // Ocultar productos de productores desactivados
 
         const producer = producerMap.get(
           product.producerId
         )
 
         if (!producer) return false
-
-        // Filtrar por categoría
 
         if (
           category !== 'todas' &&
@@ -186,8 +297,6 @@ export function Catalog() {
           return false
         }
 
-        // Filtrar por provincia
-
         if (
           province !== 'todas' &&
           producer.province !== province
@@ -195,16 +304,12 @@ export function Catalog() {
           return false
         }
 
-        // Filtrar por productor
-
         if (
           producerFilter !== 'todos' &&
           product.producerId !== producerFilter
         ) {
           return false
         }
-
-        // Buscar por nombre, productor o ubicación
 
         const categoryName =
           categories.find(
@@ -250,7 +355,7 @@ export function Catalog() {
     )
   }
 
-  // Limpiar todos los filtros
+  // Limpiar filtros
 
   function clearFilters() {
     setQuery('')
@@ -274,28 +379,42 @@ export function Catalog() {
       className="mx-auto max-w-6xl scroll-mt-20 px-4 py-8 md:py-12"
       data-revision={revision}
     >
+      {/* ENCABEZADO */}
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h2
+            id="catalogo-title"
+            className="font-serif text-2xl font-semibold tracking-tight md:text-3xl"
+          >
+            Productos disponibles
+          </h2>
 
-        <h2
-          id="catalogo-title"
-          className="font-serif text-2xl font-semibold tracking-tight md:text-3xl"
+          <p className="text-sm text-muted-foreground">
+            Precios fijados directamente por cada productor.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant={showMap ? 'default' : 'outline'}
+          onClick={() => setShowMap(!showMap)}
+          aria-expanded={showMap}
+          aria-controls="mapa-productores"
+          disabled={!ready}
         >
-          Productos disponibles
-        </h2>
+          <MapIcon className="size-4" />
 
-        <p className="text-sm text-muted-foreground">
-          Precios fijados directamente por cada productor.
-        </p>
-
+          {showMap
+            ? 'Ocultar mapa'
+            : 'Ver mapa de productores'}
+        </Button>
       </div>
 
       {/* BUSCADOR */}
 
       <div className="mt-5">
-
         <div className="relative">
-
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -318,15 +437,12 @@ export function Catalog() {
             placeholder="Buscar tomate, mango, Barahona..."
             className="h-11 pl-9"
           />
-
         </div>
-
       </div>
 
       {/* FILTROS */}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
         <Select
           items={provinceOptions}
           value={province}
@@ -416,8 +532,101 @@ export function Catalog() {
           <RotateCcw className="size-4" />
           Limpiar filtros
         </Button>
-
       </div>
+
+      {/* MAPA DE PRODUCTORES */}
+
+      {showMap && ready && (
+        <div
+          id="mapa-productores"
+          className="mt-5 space-y-4 rounded-xl border bg-card p-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="rounded-lg bg-primary/10 p-2">
+              <MapPin className="size-5 text-primary" />
+            </div>
+
+            <div>
+              <h3 className="font-semibold">
+                Ubicación de nuestros productores
+              </h3>
+
+              <p className="text-sm text-muted-foreground">
+                Selecciona un marcador para conocer
+                el nombre y la ubicación del productor.
+              </p>
+            </div>
+          </div>
+
+          {mapLocations.length > 0 ? (
+            <>
+              <AgroMap
+                locations={mapLocations}
+                height="420px"
+                zoom={8}
+              />
+
+              <p
+                className="text-sm text-muted-foreground"
+                aria-live="polite"
+              >
+                {mapLocations.length}{' '}
+                {mapLocations.length === 1
+                  ? 'productor ubicado'
+                  : 'productores ubicados'}
+              </p>
+
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {mapLocations.map((location) => (
+                  <div
+                    key={location.id}
+                    className="flex items-start gap-2 rounded-lg border p-3"
+                  >
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+
+                    <div>
+                      <p className="text-sm font-medium">
+                        {location.name}
+                      </p>
+
+                      <p className="text-xs text-muted-foreground">
+                        {location.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="rounded-lg border border-dashed p-8 text-center">
+              <MapPin className="mx-auto mb-2 size-8 text-muted-foreground" />
+
+              <p className="font-medium">
+                No hay ubicaciones disponibles
+              </p>
+
+              <p className="mt-1 text-sm text-muted-foreground">
+                Prueba seleccionando otra provincia
+                o productor.
+              </p>
+            </div>
+          )}
+
+          {selectedProducers.length > mapLocations.length && (
+            <p className="text-sm text-muted-foreground">
+              Algunos productores todavía no tienen
+              una ubicación disponible en el mapa.
+            </p>
+          )}
+
+          <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+            Las ubicaciones son aproximadas y se
+            utilizan únicamente para la demostración
+            del proyecto. No representan ubicaciones
+            GPS verificadas.
+          </div>
+        </div>
+      )}
 
       {/* CATEGORÍAS */}
 
@@ -426,7 +635,6 @@ export function Catalog() {
         aria-label="Categorías"
         className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1"
       >
-
         {[
           {
             id: 'todas',
@@ -449,7 +657,6 @@ export function Catalog() {
             {item.name}
           </button>
         ))}
-
       </div>
 
       {/* PRODUCTOS */}
@@ -474,18 +681,15 @@ export function Catalog() {
 
           {visible.length > 0 ? (
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 md:gap-4">
-
               {visible.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                 />
               ))}
-
             </div>
           ) : (
             <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
-
               <SearchX
                 className="size-8 text-muted-foreground"
                 aria-hidden="true"
@@ -508,12 +712,10 @@ export function Catalog() {
                   Mostrar todos los productos
                 </Button>
               )}
-
             </div>
           )}
         </>
       )}
-
     </section>
   )
 }

@@ -1,14 +1,15 @@
-
 'use client'
 
 import { useState } from 'react'
-import { Store, Truck, Banknote, CreditCard } from 'lucide-react'
+import { Store, Truck, Banknote, CreditCard, MapPin } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageHeader } from '@/components/panel/panel-shell'
 import { StatusBadge } from '@/components/shared/status-badge'
+import { AgroMap } from '@/components/shared/agro-map'
+import { getProducer } from '@/lib/data'
 
 import {
   formatDate,
@@ -382,6 +383,49 @@ export function ProducerOrders() {
                       {o.address}
                     </span>
                   </p>
+
+                  {(() => {
+                    const producerLocation =
+                      o.producerLocation ?? getProducer(o.producerId)?.location
+                    const mapLocations = [
+                      ...(producerLocation
+                        ? [{
+                            id: `finca-${o.id}`,
+                            name: 'Mi finca',
+                            description: 'Ubicación de origen',
+                            latitude: producerLocation.latitude,
+                            longitude: producerLocation.longitude,
+                            type: 'productor' as const,
+                          }]
+                        : []),
+                      ...(o.fulfillment === 'delivery' && o.destinationLocation
+                        ? [{
+                            id: `destino-${o.id}`,
+                            name: `Destino de ${o.buyerName}`,
+                            description: o.address,
+                            latitude: o.destinationLocation.latitude,
+                            longitude: o.destinationLocation.longitude,
+                            type: 'destino' as const,
+                          }]
+                        : []),
+                    ]
+
+                    return (
+                      <div className="w-full border-t pt-4">
+                        <h3 className="mb-2 flex items-center gap-2 font-semibold">
+                          <MapPin className="size-4" />
+                          Ubicación del pedido
+                        </h3>
+                        {mapLocations.length > 0 ? (
+                          <AgroMap locations={mapLocations} height="300px" zoom={10} />
+                        ) : (
+                          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                            Este pedido no tiene coordenadas guardadas. Verifica que la finca tenga ubicación configurada y que el comprador haya seleccionado su destino.
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })()}
 
                   {!isClosed && (
                     <div className="flex flex-wrap gap-2">

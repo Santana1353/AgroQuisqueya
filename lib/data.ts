@@ -51,6 +51,10 @@ export const provinces = [
   'Barahona',
   'Santo Domingo',
 ]
+export type GeoPoint = {
+  latitude: number
+  longitude: number
+}
 
 export type Producer = {
   id: string
@@ -66,6 +70,9 @@ export type Producer = {
   offersPickup: boolean
   pickupAddress: string
   bio: string
+
+  // Ubicación geográfica de la finca
+  location?: GeoPoint
 }
 
 export const producers: Producer[] = [
@@ -412,6 +419,12 @@ export type Order = {
   paymentMethod?: PaymentMethod
   paid: boolean
   settled: boolean
+
+  // Ubicación de origen: finca del productor
+  producerLocation?: GeoPoint
+
+  // Ubicación de destino: dirección del comprador
+  destinationLocation?: GeoPoint
 }
 
 export const initialOrders: Order[] = [

@@ -3,13 +3,23 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { MapPin } from 'lucide-react'
+
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+
 import { PageHeader } from '@/components/panel/panel-shell'
-import { getProducer, type Producer } from '@/lib/data'
+import { AgroMap } from '@/components/shared/agro-map'
+
+import {
+  getProducer,
+  type Producer,
+  type GeoPoint,
+} from '@/lib/data'
+
 import { useApp } from '@/lib/store'
 import type { DemoUser } from '@/lib/auth'
 
@@ -79,6 +89,9 @@ function SettingsForm({ user }: { user: DemoUser }) {
     () => getInitialProducer(user)
   )
 
+  const [selectedLocation, setSelectedLocation] =
+    useState<GeoPoint | undefined>(form.location)
+
   function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
   ) {
@@ -128,6 +141,7 @@ function SettingsForm({ user }: { user: DemoUser }) {
         deliveryFee: form.offersDelivery
           ? form.deliveryFee
           : 0,
+        location: selectedLocation,
       }
 
       const updatedList = [
@@ -260,6 +274,81 @@ function SettingsForm({ user }: { user: DemoUser }) {
           </div>
         </section>
 
+        {/* UBICACIÓN DE LA FINCA */}
+
+        <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="size-5 text-primary" />
+
+            <div>
+              <h2 className="font-semibold">
+                Ubicación de la finca
+              </h2>
+
+              <p className="text-sm text-muted-foreground">
+                Selecciona en el mapa dónde se encuentra tu finca.
+              </p>
+            </div>
+          </div>
+
+          <AgroMap
+            locations={[]}
+            height="380px"
+            zoom={8}
+            selectable
+            selectedLocation={selectedLocation}
+            onLocationSelect={(location) => {
+              setSelectedLocation(location)
+
+              setForm((previous) => ({
+                ...previous,
+                location,
+              }))
+
+              toast.success('Ubicación seleccionada.')
+            }}
+          />
+
+          {selectedLocation ? (
+            <div className="rounded-lg border bg-muted/40 p-3">
+              <p className="text-sm font-medium">
+                Coordenadas seleccionadas
+              </p>
+
+              <p className="mt-2 text-sm text-muted-foreground">
+                Latitud: {selectedLocation.latitude.toFixed(6)}
+              </p>
+
+              <p className="text-sm text-muted-foreground">
+                Longitud: {selectedLocation.longitude.toFixed(6)}
+              </p>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => {
+                  setSelectedLocation(undefined)
+
+                  setForm((previous) => ({
+                    ...previous,
+                    location: undefined,
+                  }))
+                }}
+              >
+                Quitar ubicación
+              </Button>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Todavía no has seleccionado la ubicación de tu finca.
+            </p>
+          )}
+        </section>
+
+        {/* DELIVERY */}
+
         <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -308,6 +397,8 @@ function SettingsForm({ user }: { user: DemoUser }) {
           )}
         </section>
 
+        {/* RECOGIDA */}
+
         <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -352,6 +443,8 @@ function SettingsForm({ user }: { user: DemoUser }) {
             </div>
           )}
         </section>
+
+        {/* LIQUIDACIONES */}
 
         <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
           <h2 className="font-semibold">

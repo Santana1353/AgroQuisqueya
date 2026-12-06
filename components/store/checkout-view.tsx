@@ -3,6 +3,8 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { AgroMap, type AgroMapLocation } from '@/components/shared/agro-map'
+import type { GeoPoint } from '@/lib/data'
 import { toast } from 'sonner'
 import {
   ArrowLeft,
@@ -62,6 +64,8 @@ export function CheckoutView() {
   } = useCartGroups()
 
   const [address, setAddress] = useState<string | null>(null)
+  const [destinationLocation, setDestinationLocation] =
+    useState<GeoPoint | undefined>(undefined)
 
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod | null>(null)
@@ -174,12 +178,18 @@ export function CheckoutView() {
       return
     }
 
+    if (needsAddress && !destinationLocation) {
+      toast.error('Selecciona tu ubicación de entrega en el mapa.')
+      return
+    }
+
     setProcessing(true)
 
     try {
       const created = placeOrders(
         deliveryAddress.trim(),
-        paymentMethod
+        paymentMethod,
+        destinationLocation
       )
 
       if (created.length === 0) {
@@ -268,8 +278,44 @@ export function CheckoutView() {
                   value={deliveryAddress}
                   onChange={(e) => setAddress(e.target.value)}
                   rows={2}
-                  placeholder="Introduce una dirección de prueba"
+                  placeholder="Introduce tu dirección de entrega"
                 />
+
+                <div className="mt-3">
+                  <p className="mb-2 text-sm font-medium">
+                    Ubicación exacta de entrega
+                  </p>
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    Haz clic en el mapa para marcar dónde deseas recibir el pedido.
+                  </p>
+                  <AgroMap
+                    locations={groups
+                      .filter((group) => group.producer.location)
+                      .map((group): AgroMapLocation => ({
+                        id: group.producer.id,
+                        name: group.producer.name,
+                        description: 'Ubicación de la finca',
+                        latitude: group.producer.location!.latitude,
+                        longitude: group.producer.location!.longitude,
+                        type: 'productor',
+                      }))}
+                    height="360px"
+                    zoom={8}
+                    selectable
+                    selectedLocation={destinationLocation}
+                    onLocationSelect={setDestinationLocation}
+                  />
+                  {destinationLocation && (
+                    <p className="mt-2 text-xs text-green-700">
+                      Ubicación seleccionada: {destinationLocation.latitude.toFixed(5)}, {destinationLocation.longitude.toFixed(5)}
+                    </p>
+                  )}
+                  {groups.some((group) => !group.producer.location) && (
+                    <p className="mt-2 text-xs text-amber-700">
+                      Algunos productores todavía no tienen coordenadas guardadas de su finca.
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </section>
@@ -364,7 +410,7 @@ export function CheckoutView() {
             type="submit"
             size="lg"
             className="mt-4 h-11 w-full"
-            disabled={processing || !paymentMethod}
+            disabled={processing || !paymentMethod || (needsAddress && !destinationLocation)}
           >
             {processing
               ? 'Procesando pedido...'

@@ -11,7 +11,8 @@ import {
   CreditCard,
 } from 'lucide-react'
 
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { toast } from 'sonner'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { OrderTimeline } from '@/components/shared/order-timeline'
@@ -27,7 +28,12 @@ import {
 import { useApp } from '@/lib/store'
 
 export function OrdersView() {
-  const { orders, currentUser, authReady } = useApp()
+ const {
+  orders,
+  currentUser,
+  authReady,
+  cancelOrder,
+} = useApp()
 
   const [tab, setTab] = useState('activos')
 
@@ -174,6 +180,34 @@ export function OrdersView() {
                   </div>
 
                   <StatusBadge status={order.status} />
+
+{order.status === 'pendiente' && (
+  <Button
+    type="button"
+    variant="destructive"
+    size="sm"
+    onClick={() => {
+      const confirmed = window.confirm(
+        `¿Deseas cancelar el pedido ${order.id}?`
+      )
+
+      if (!confirmed) return
+
+      const cancelled = cancelOrder(order.id)
+
+      if (cancelled) {
+        toast.success('Pedido cancelado correctamente.')
+      } else {
+        toast.error(
+          'No se pudo cancelar el pedido.'
+        )
+      }
+    }}
+  >
+    Cancelar pedido
+  </Button>
+)}
+
                 </div>
 
                 <div className="p-4">
