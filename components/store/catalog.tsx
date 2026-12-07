@@ -25,7 +25,6 @@ import {
 import {
   categories,
   getProducers,
-  provinces,
 } from '@/lib/data'
 
 import { getUsers } from '@/lib/auth'
@@ -172,9 +171,29 @@ export function Catalog() {
       .map((user) => user.id)
   )
 
+  // Productos activos que tienen existencias
+  // y pertenecen a productores activos
+
+  const availableProducts = ready
+    ? products.filter(
+        (product) =>
+          product.active &&
+          product.stock > 0 &&
+          activeProducerIds.has(product.producerId)
+      )
+    : []
+
+  // Solo productores con al menos un producto disponible
+
+  const availableProducerIds = new Set(
+    availableProducts.map((product) => product.producerId)
+  )
+
   const availableProducers = ready
-    ? getProducers().filter((producer) =>
-        activeProducerIds.has(producer.id)
+    ? getProducers().filter(
+        (producer) =>
+          activeProducerIds.has(producer.id) &&
+          availableProducerIds.has(producer.id)
       )
     : []
 
@@ -185,18 +204,18 @@ export function Catalog() {
     ])
   )
 
-  // Provincias disponibles
+  // Mostrar únicamente provincias con productos disponibles
 
   const allProvinces = Array.from(
-    new Set([
-      ...provinces,
-      ...availableProducers.map(
-        (producer) => producer.province
-      ),
-    ])
-  )
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, 'es'))
+    new Map(
+      availableProducers
+        .filter((producer) => producer.province)
+        .map((producer) => [
+          normalizeText(producer.province),
+          producer.province,
+        ])
+    ).values()
+  ).sort((a, b) => a.localeCompare(b, 'es'))
 
   const provinceOptions = [
     {
@@ -209,13 +228,13 @@ export function Catalog() {
     })),
   ]
 
-  // Filtrar productores según la provincia
+  // Filtrar productores según la provincia seleccionada
 
   const filteredProducers = availableProducers
     .filter(
       (producer) =>
         province === 'todas' ||
-        producer.province === province
+        normalizeText(producer.province) === normalizeText(province)
     )
     .sort((a, b) =>
       a.name.localeCompare(b.name, 'es')
@@ -299,7 +318,7 @@ export function Catalog() {
 
         if (
           province !== 'todas' &&
-          producer.province !== province
+          normalizeText(producer.province) !== normalizeText(province)
         ) {
           return false
         }

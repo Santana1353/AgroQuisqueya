@@ -4,13 +4,7 @@ export const COMMISSION_RATE = 0.05
 export type Role = 'comprador' | 'productor' | 'admin'
 export type BuyerType = 'individual' | 'comercial'
 export type Fulfillment = 'delivery' | 'pickup'
-
-// MÉTODOS DE PAGO
-
-export type PaymentMethod =
-  | 'efectivo'
-  | 'transferencia'
-  | 'tarjeta'
+export type PaymentMethod = 'efectivo' | 'transferencia' | 'tarjeta'
 
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   efectivo: 'Pago en efectivo',
@@ -27,10 +21,7 @@ export type OrderStatus =
   | 'entregado'
   | 'cancelado'
 
-export type Category = {
-  id: string
-  name: string
-}
+export type Category = { id: string; name: string }
 
 export const categories: Category[] = [
   { id: 'vegetales', name: 'Vegetales' },
@@ -50,11 +41,10 @@ export const provinces = [
   'Azua',
   'Barahona',
   'Santo Domingo',
+  'San Cristóbal',
 ]
-export type GeoPoint = {
-  latitude: number
-  longitude: number
-}
+
+export type GeoPoint = { latitude: number; longitude: number }
 
 export type Producer = {
   id: string
@@ -70,78 +60,23 @@ export type Producer = {
   offersPickup: boolean
   pickupAddress: string
   bio: string
-
-  // Ubicación geográfica de la finca
   location?: GeoPoint
 }
 
 export const producers: Producer[] = [
-  {
-    id: 'p1',
-    name: 'Finca Los Pinos',
-    owner: 'Ramón Peralta',
-    province: 'La Vega',
-    town: 'Constanza',
-    rating: 4.8,
-    sales: 312,
-    joined: '2025-03-14',
-    offersDelivery: true,
-    deliveryFee: 350,
-    offersPickup: true,
-    pickupAddress: 'Carretera Constanza–El Valle, Km 4',
-    bio: 'Vegetales de altura cultivados a 1,200 metros sobre el nivel del mar.',
-  },
-  {
-    id: 'p2',
-    name: 'Agro Cibao Verde',
-    owner: 'Luisa Fernández',
-    province: 'Espaillat',
-    town: 'Moca',
-    rating: 4.6,
-    sales: 198,
-    joined: '2025-05-02',
-    offersDelivery: true,
-    deliveryFee: 250,
-    offersPickup: false,
-    pickupAddress: '',
-    bio: 'Víveres y frutas tropicales del corazón del Cibao.',
-  },
-  {
-    id: 'p3',
-    name: 'Mangos del Sur',
-    owner: 'Héctor Báez',
-    province: 'Peravia',
-    town: 'Baní',
-    rating: 4.9,
-    sales: 421,
-    joined: '2025-01-20',
-    offersDelivery: false,
-    deliveryFee: 0,
-    offersPickup: true,
-    pickupAddress: 'Calle Duarte #18, Baní',
-    bio: 'Productores del famoso mango banilejo desde 1987.',
-  },
-  {
-    id: 'p4',
-    name: 'Café Montaña Alta',
-    owner: 'Ana Taveras',
-    province: 'La Vega',
-    town: 'Jarabacoa',
-    rating: 4.7,
-    sales: 156,
-    joined: '2025-07-11',
-    offersDelivery: true,
-    deliveryFee: 300,
-    offersPickup: true,
-    pickupAddress: 'Paso Alto, Jarabacoa',
-    bio: 'Café de especialidad tostado artesanalmente en la cordillera.',
-  },
+  { id: 'p1', name: 'Finca Los Pinos', owner: 'Ramón Peralta', province: 'La Vega', town: 'Constanza', rating: 4.8, sales: 312, joined: '2025-03-14', offersDelivery: true, deliveryFee: 350, offersPickup: true, pickupAddress: 'Carretera Constanza–El Valle, Km 4', bio: 'Vegetales de altura cultivados a 1,200 metros sobre el nivel del mar.' },
+  { id: 'p2', name: 'Agro Cibao Verde', owner: 'Luisa Fernández', province: 'Espaillat', town: 'Moca', rating: 4.6, sales: 198, joined: '2025-05-02', offersDelivery: true, deliveryFee: 250, offersPickup: false, pickupAddress: '', bio: 'Víveres y frutas tropicales del corazón del Cibao.' },
+  { id: 'p3', name: 'Mangos del Sur', owner: 'Héctor Báez', province: 'Peravia', town: 'Baní', rating: 4.9, sales: 421, joined: '2025-01-20', offersDelivery: false, deliveryFee: 0, offersPickup: true, pickupAddress: 'Calle Duarte #18, Baní', bio: 'Productores del famoso mango banilejo desde 1987.' },
+  { id: 'p4', name: 'Café Montaña Alta', owner: 'Ana Taveras', province: 'La Vega', town: 'Jarabacoa', rating: 4.7, sales: 156, joined: '2025-07-11', offersDelivery: true, deliveryFee: 300, offersPickup: true, pickupAddress: 'Paso Alto, Jarabacoa', bio: 'Café de especialidad tostado artesanalmente en la cordillera.' },
+  { id: 'p5', name: 'Agro Valle del Sur', owner: 'Carlos Méndez', province: 'San Cristóbal', town: 'Cambita', rating: 4.8, sales: 187, joined: '2025-06-12', offersDelivery: true, deliveryFee: 280, offersPickup: true, pickupAddress: 'Carretera de Cambita, San Cristóbal', bio: 'Aguacates y cítricos cultivados en tierras fértiles del sur.' },
+  { id: 'p6', name: 'Finca El Granero', owner: 'José Manuel Reyes', province: 'San Juan', town: 'San Juan de la Maguana', rating: 4.7, sales: 215, joined: '2025-04-20', offersDelivery: true, deliveryFee: 320, offersPickup: true, pickupAddress: 'Carretera San Juan–Las Matas', bio: 'Granos y productos agrícolas seleccionados de la región sur.' },
+  { id: 'p7', name: 'Cosechas de Azua', owner: 'Maribel Sánchez', province: 'Azua', town: 'Azua', rating: 4.6, sales: 143, joined: '2025-08-05', offersDelivery: true, deliveryFee: 300, offersPickup: true, pickupAddress: 'Sector Pueblo Abajo, Azua', bio: 'Productos frescos cultivados bajo el clima cálido de Azua.' },
+  { id: 'p8', name: 'Frutos de la Costa', owner: 'Andrés Féliz', province: 'Barahona', town: 'Barahona', rating: 4.9, sales: 264, joined: '2025-02-18', offersDelivery: true, deliveryFee: 350, offersPickup: true, pickupAddress: 'Carretera Barahona–Paraíso', bio: 'Frutas y víveres frescos de la región suroeste.' },
+  { id: 'p9', name: 'Hacienda La Esperanza', owner: 'Rafael de la Cruz', province: 'Monte Plata', town: 'Bayaguana', rating: 4.7, sales: 176, joined: '2025-09-14', offersDelivery: true, deliveryFee: 300, offersPickup: true, pickupAddress: 'Camino a Bayaguana, Monte Plata', bio: 'Cacao y productos agrícolas cultivados en el campo dominicano.' },
+  { id: 'p10', name: 'Agro Norte Fresco', owner: 'Daniela Rodríguez', province: 'Santiago', town: 'Santiago', rating: 4.8, sales: 231, joined: '2025-05-27', offersDelivery: true, deliveryFee: 250, offersPickup: true, pickupAddress: 'Carretera Licey, Santiago', bio: 'Vegetales frescos y productos de cosecha del norte del país.' },
 ]
 
-export type WholesaleTier = {
-  minQty: number
-  price: number
-}
+export type WholesaleTier = { minQty: number; price: number }
 
 export type Product = {
   id: string
@@ -169,8 +104,7 @@ export const initialProducts: Product[] = [
     price: 45,
     wholesale: { minQty: 50, price: 32 },
     stock: 820,
-    description:
-      'Tomate de ensalada firme y jugoso, cosechado en su punto. Ideal para restaurantes y colmados.',
+    description: 'Tomate de ensalada firme y jugoso, cosechado en su punto. Ideal para restaurantes y colmados.',
     harvest: '2026-11-27',
     active: true,
   },
@@ -184,8 +118,7 @@ export const initialProducts: Product[] = [
     price: 85,
     wholesale: { minQty: 30, price: 64 },
     stock: 240,
-    description:
-      'Ajíes rojos, verdes y amarillos de invernadero, color intenso y pulpa gruesa.',
+    description: 'Ajíes rojos, verdes y amarillos de invernadero, color intenso y pulpa gruesa.',
     harvest: '2026-11-28',
     active: true,
   },
@@ -199,8 +132,7 @@ export const initialProducts: Product[] = [
     price: 60,
     wholesale: { minQty: 40, price: 42 },
     stock: 18,
-    description:
-      'Lechuga fresca y crujiente de Constanza, lavada y lista para la venta.',
+    description: 'Lechuga fresca y crujiente de Constanza, lavada y lista para la venta.',
     harvest: '2026-11-29',
     active: true,
   },
@@ -214,8 +146,7 @@ export const initialProducts: Product[] = [
     price: 55,
     wholesale: { minQty: 100, price: 38 },
     stock: 1500,
-    description:
-      'Cebolla roja de bulbo mediano, curada para mayor duración en almacén.',
+    description: 'Cebolla roja de bulbo mediano, curada para mayor duración en almacén.',
     harvest: '2026-11-15',
     active: false,
   },
@@ -229,8 +160,7 @@ export const initialProducts: Product[] = [
     price: 75,
     wholesale: { minQty: 100, price: 52 },
     stock: 640,
-    description:
-      'Aguacate dominicano de pulpa cremosa y gran tamaño. Se vende por unidad.',
+    description: 'Aguacate dominicano de pulpa cremosa y gran tamaño. Se vende por unidad.',
     harvest: '2026-11-26',
     active: true,
   },
@@ -244,8 +174,7 @@ export const initialProducts: Product[] = [
     price: 18,
     wholesale: { minQty: 200, price: 12 },
     stock: 3200,
-    description:
-      'Plátano verde de primera, perfecto para mangú y tostones.',
+    description: 'Plátano verde de primera, perfecto para mangú y tostones.',
     harvest: '2026-11-25',
     active: true,
   },
@@ -259,8 +188,7 @@ export const initialProducts: Product[] = [
     price: 30,
     wholesale: { minQty: 100, price: 21 },
     stock: 900,
-    description:
-      'Yuca recién arrancada, suave al cocinar y sin fibra.',
+    description: 'Yuca recién arrancada, suave al cocinar y sin fibra.',
     harvest: '2026-11-28',
     active: true,
   },
@@ -274,8 +202,7 @@ export const initialProducts: Product[] = [
     price: 35,
     wholesale: { minQty: 150, price: 24 },
     stock: 1100,
-    description:
-      'Mango con denominación de origen, dulce y sin fibra. Temporada limitada.',
+    description: 'Mango con denominación de origen, dulce y sin fibra. Temporada limitada.',
     harvest: '2026-11-24',
     active: true,
   },
@@ -289,8 +216,7 @@ export const initialProducts: Product[] = [
     price: 520,
     wholesale: { minQty: 25, price: 410 },
     stock: 160,
-    description:
-      'Café arábica tueste medio con notas de chocolate y caña. Cultivado bajo sombra.',
+    description: 'Café arábica tueste medio con notas de chocolate y caña. Cultivado bajo sombra.',
     harvest: '2026-10-30',
     active: true,
   },
@@ -392,9 +318,359 @@ export const initialProducts: Product[] = [
     harvest: '2026-11-29',
     active: true,
   },
-]
+  {
+    id: 'aguacate-cambita',
+    name: 'Aguacate criollo',
+    categoryId: 'frutas',
+    producerId: 'p5',
+    image: '/images/aguacate.png',
+    unit: 'unidad',
+    price: 65,
+    wholesale: { minQty: 50, price: 48 },
+    stock: 500,
+    description: 'Aguacates frescos cultivados en Cambita, San Cristóbal.',
+    harvest: '2026-11-29',
+    active: true,
+  },
+  {
+    id: 'habichuelas-san-juan',
+    name: 'Habichuelas rojas de San Juan',
+    categoryId: 'granos',
+    producerId: 'p6',
+    image: '/images/habichuelas.jpg',
+    unit: 'lb',
+    price: 90,
+    wholesale: { minQty: 50, price: 72 },
+    stock: 600,
+    description: 'Habichuelas seleccionadas de San Juan de la Maguana.',
+    harvest: '2026-11-28',
+    active: true,
+  },
+  {
+    id: 'cebolla-azua',
+    name: 'Cebolla roja de Azua',
+    categoryId: 'vegetales',
+    producerId: 'p7',
+    image: '/images/cebolla.png',
+    unit: 'lb',
+    price: 55,
+    wholesale: { minQty: 50, price: 40 },
+    stock: 700,
+    description: 'Cebollas frescas cultivadas en tierras de Azua.',
+    harvest: '2026-11-28',
+    active: true,
+  },
+  {
+    id: 'platano-barahona',
+    name: 'Plátano de Barahona',
+    categoryId: 'viveres',
+    producerId: 'p8',
+    image: '/images/platano.png',
+    unit: 'unidad',
+    price: 20,
+    wholesale: { minQty: 100, price: 14 },
+    stock: 1200,
+    description: 'Plátanos frescos cosechados en la región suroeste.',
+    harvest: '2026-11-29',
+    active: true,
+  },
+  {
+    id: 'cacao-monte-plata',
+    name: 'Cacao seco',
+    categoryId: 'granos',
+    producerId: 'p9',
+    image: '/images/cafe.png',
+    unit: 'lb',
+    price: 180,
+    wholesale: { minQty: 25, price: 145 },
+    stock: 250,
+    description: 'Cacao seco seleccionado de Monte Plata.',
+    harvest: '2026-11-25',
+    active: true,
+  },
+  {
+    id: 'zanahoria-santiago',
+    name: 'Zanahoria fresca',
+    categoryId: 'vegetales',
+    producerId: 'p10',
+    image: '/images/zanahoria.jpg',
+    unit: 'lb',
+    price: 50,
+    wholesale: { minQty: 40, price: 36 },
+    stock: 450,
+    description: 'Zanahorias frescas para hogares y negocios.',
+    harvest: '2026-11-29',
+    active: true,
+  },
 
-// PEDIDOS
+  // PRODUCTOS NUEVOS AGREGADOS
+  {
+    id: 'fresas-bani',
+    name: 'Fresas frescas',
+    categoryId: 'frutas',
+    producerId: 'p3',
+    image: '/images/fresas.jpg',
+    unit: 'lb',
+    price: 180,
+    wholesale: { minQty: 80, price: 135 },
+    stock: 90,
+    description: 'Fresas frescas para consumo directo, postres y batidos.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'chinola-bani',
+    name: 'Chinola',
+    categoryId: 'frutas',
+    producerId: 'p3',
+    image: '/images/Chinola.jpg',
+    unit: 'lb',
+    price: 65,
+    wholesale: { minQty: 120, price: 48 },
+    stock: 100,
+    description: 'Chinolas frescas para jugos y preparación de bebidas.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'lechoza-jarabacoa',
+    name: 'Lechoza',
+    categoryId: 'frutas',
+    producerId: 'p4',
+    image: '/images/lechoza.jpg',
+    unit: 'unidad',
+    price: 95,
+    wholesale: { minQty: 90, price: 70 },
+    stock: 30,
+    description: 'Lechosa fresca, de pulpa dulce y lista para consumir.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'coco-cambita',
+    name: 'Coco seco',
+    categoryId: 'frutas',
+    producerId: 'p5',
+    image: '/images/coco.jpg',
+    unit: 'unidad',
+    price: 55,
+    wholesale: { minQty: 180, price: 40 },
+    stock: 50,
+    description: 'Cocos seleccionados de la zona de Cambita.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'limon-cambita',
+    name: 'Limón',
+    categoryId: 'frutas',
+    producerId: 'p5',
+    image: '/images/Limon.jpg',
+    unit: 'lb',
+    price: 50,
+    wholesale: { minQty: 140, price: 38 },
+    stock: 80,
+    description: 'Limones frescos para cocina y bebidas.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'naranja-cambita',
+    name: 'Naranjas dulces',
+    categoryId: 'frutas',
+    producerId: 'p5',
+    image: '/images/Naranjas.jpg',
+    unit: 'lb',
+    price: 45,
+    wholesale: { minQty: 160, price: 32 },
+    stock: 100,
+    description: 'Naranjas frescas de temporada.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'yautia-san-juan',
+    name: 'Yautía blanca',
+    categoryId: 'viveres',
+    producerId: 'p6',
+    image: '/images/yautia.jpg',
+    unit: 'lb',
+    price: 65,
+    wholesale: { minQty: 180, price: 48 },
+    stock: 60,
+    description: 'Yautía fresca para sancochos y platos tradicionales.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'ajo-san-juan',
+    name: 'Ajo',
+    categoryId: 'vegetales',
+    producerId: 'p6',
+    image: '/images/ajo.jpg',
+    unit: 'lb',
+    price: 145,
+    wholesale: { minQty: 90, price: 115 },
+    stock: 25,
+    description: 'Ajo seleccionado para uso doméstico y comercial.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'aji-gustoso-san-juan',
+    name: 'Ají gustoso',
+    categoryId: 'vegetales',
+    producerId: 'p6',
+    image: '/images/aji1.jpg',
+    unit: 'lb',
+    price: 95,
+    wholesale: { minQty: 110, price: 72 },
+    stock: 35,
+    description: 'Ají gustoso fresco para sazones y cocina dominicana.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'berenjena-azua',
+    name: 'Berenjena',
+    categoryId: 'vegetales',
+    producerId: 'p7',
+    image: '/images/Berenjena.jpg',
+    unit: 'lb',
+    price: 48,
+    wholesale: { minQty: 150, price: 35 },
+    stock: 50,
+    description: 'Berenjenas frescas cultivadas en la zona de Azua.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'brocoli-azua',
+    name: 'Brócoli',
+    categoryId: 'vegetales',
+    producerId: 'p7',
+    image: '/images/Brocoli.jpg',
+    unit: 'unidad',
+    price: 95,
+    wholesale: { minQty: 70, price: 75 },
+    stock: 30,
+    description: 'Brócoli fresco para ensaladas y acompañamientos.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'sandia-azua',
+    name: 'Sandía',
+    categoryId: 'frutas',
+    producerId: 'p7',
+    image: '/images/Sandía.jpg',
+    unit: 'unidad',
+    price: 180,
+    wholesale: { minQty: 60, price: 140 },
+    stock: 20,
+    description: 'Sandía fresca, ideal para compartir y preparar jugos.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'guayaba-barahona',
+    name: 'Guayaba',
+    categoryId: 'frutas',
+    producerId: 'p8',
+    image: '/images/Guayaba.jpg',
+    unit: 'lb',
+    price: 70,
+    wholesale: { minQty: 100, price: 52 },
+    stock: 40,
+    description: 'Guayabas frescas para consumo, jugos y dulces.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'melon-barahona',
+    name: 'Melón',
+    categoryId: 'frutas',
+    producerId: 'p8',
+    image: '/images/Melon.jpg',
+    unit: 'unidad',
+    price: 150,
+    wholesale: { minQty: 55, price: 115 },
+    stock: 20,
+    description: 'Melón fresco y dulce de la región suroeste.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'repollo-barahona',
+    name: 'Repollo',
+    categoryId: 'vegetales',
+    producerId: 'p8',
+    image: '/images/repollo.jpg',
+    unit: 'unidad',
+    price: 75,
+    wholesale: { minQty: 85, price: 58 },
+    stock: 35,
+    description: 'Repollo fresco para ensaladas y cocina diaria.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'coliflor-monte-plata',
+    name: 'Coliflor',
+    categoryId: 'vegetales',
+    producerId: 'p9',
+    image: '/images/Coliflor.jpg',
+    unit: 'unidad',
+    price: 110,
+    wholesale: { minQty: 55, price: 85 },
+    stock: 20,
+    description: 'Coliflor fresca de Hacienda La Esperanza.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'pepino-monte-plata',
+    name: 'Pepino',
+    categoryId: 'vegetales',
+    producerId: 'p9',
+    image: '/images/Pepino.jpg',
+    unit: 'lb',
+    price: 42,
+    wholesale: { minQty: 130, price: 30 },
+    stock: 45,
+    description: 'Pepinos frescos y crujientes para ensaladas.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'aguacate-santiago',
+    name: 'Aguacate criollo de Santiago',
+    categoryId: 'frutas',
+    producerId: 'p10',
+    image: '/images/aguacate2.jpg',
+    unit: 'unidad',
+    price: 70,
+    wholesale: { minQty: 160, price: 52 },
+    stock: 45,
+    description: 'Aguacates frescos seleccionados de la zona norte.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+  {
+    id: 'cebolla-amarilla-santiago',
+    name: 'Cebolla amarilla',
+    categoryId: 'vegetales',
+    producerId: 'p10',
+    image: '/images/cebolla2.jpg',
+    unit: 'lb',
+    price: 58,
+    wholesale: { minQty: 170, price: 42 },
+    stock: 60,
+    description: 'Cebolla amarilla seleccionada para hogares y negocios.',
+    harvest: '2026-12-05',
+    active: true,
+  },
+]
 
 export type OrderItem = {
   productId: string
@@ -419,11 +695,7 @@ export type Order = {
   paymentMethod?: PaymentMethod
   paid: boolean
   settled: boolean
-
-  // Ubicación de origen: finca del productor
   producerLocation?: GeoPoint
-
-  // Ubicación de destino: dirección del comprador
   destinationLocation?: GeoPoint
 }
 
@@ -436,20 +708,8 @@ export const initialOrders: Order[] = [
     producerId: 'p1',
     date: '2026-11-29T10:24:00',
     items: [
-      {
-        productId: 'tomate-bugalu',
-        name: 'Tomate Bugalú',
-        unit: 'lb',
-        qty: 10,
-        unitPrice: 45,
-      },
-      {
-        productId: 'aji-morron',
-        name: 'Ají morrón mixto',
-        unit: 'lb',
-        qty: 4,
-        unitPrice: 85,
-      },
+      { productId: 'tomate-bugalu', name: 'Tomate Bugalú', unit: 'lb', qty: 10, unitPrice: 45 },
+      { productId: 'aji-morron', name: 'Ají morrón mixto', unit: 'lb', qty: 4, unitPrice: 85 },
     ],
     fulfillment: 'delivery',
     deliveryFee: 350,
@@ -466,13 +726,7 @@ export const initialOrders: Order[] = [
     producerId: 'p3',
     date: '2026-11-25T16:02:00',
     items: [
-      {
-        productId: 'mango-banilejo',
-        name: 'Mango banilejo',
-        unit: 'unidad',
-        qty: 24,
-        unitPrice: 35,
-      },
+      { productId: 'mango-banilejo', name: 'Mango banilejo', unit: 'unidad', qty: 24, unitPrice: 35 },
     ],
     fulfillment: 'pickup',
     deliveryFee: 0,
@@ -489,20 +743,8 @@ export const initialOrders: Order[] = [
     producerId: 'p1',
     date: '2026-11-30T08:15:00',
     items: [
-      {
-        productId: 'tomate-bugalu',
-        name: 'Tomate Bugalú',
-        unit: 'lb',
-        qty: 80,
-        unitPrice: 32,
-      },
-      {
-        productId: 'lechuga-repollada',
-        name: 'Lechuga repollada',
-        unit: 'unidad',
-        qty: 40,
-        unitPrice: 42,
-      },
+      { productId: 'tomate-bugalu', name: 'Tomate Bugalú', unit: 'lb', qty: 80, unitPrice: 32 },
+      { productId: 'lechuga-repollada', name: 'Lechuga repollada', unit: 'unidad', qty: 40, unitPrice: 42 },
     ],
     fulfillment: 'delivery',
     deliveryFee: 350,
@@ -519,13 +761,7 @@ export const initialOrders: Order[] = [
     producerId: 'p1',
     date: '2026-11-29T14:40:00',
     items: [
-      {
-        productId: 'aji-morron',
-        name: 'Ají morrón mixto',
-        unit: 'lb',
-        qty: 30,
-        unitPrice: 64,
-      },
+      { productId: 'aji-morron', name: 'Ají morrón mixto', unit: 'lb', qty: 30, unitPrice: 64 },
     ],
     fulfillment: 'pickup',
     deliveryFee: 0,
@@ -542,13 +778,7 @@ export const initialOrders: Order[] = [
     producerId: 'p1',
     date: '2026-11-20T11:10:00',
     items: [
-      {
-        productId: 'tomate-bugalu',
-        name: 'Tomate Bugalú',
-        unit: 'lb',
-        qty: 15,
-        unitPrice: 45,
-      },
+      { productId: 'tomate-bugalu', name: 'Tomate Bugalú', unit: 'lb', qty: 15, unitPrice: 45 },
     ],
     fulfillment: 'delivery',
     deliveryFee: 350,
@@ -565,13 +795,7 @@ export const initialOrders: Order[] = [
     producerId: 'p1',
     date: '2026-11-18T09:30:00',
     items: [
-      {
-        productId: 'cebolla-roja',
-        name: 'Cebolla roja',
-        unit: 'lb',
-        qty: 120,
-        unitPrice: 38,
-      },
+      { productId: 'cebolla-roja', name: 'Cebolla roja', unit: 'lb', qty: 120, unitPrice: 38 },
     ],
     fulfillment: 'delivery',
     deliveryFee: 350,
@@ -588,20 +812,8 @@ export const initialOrders: Order[] = [
     producerId: 'p2',
     date: '2026-11-23T13:00:00',
     items: [
-      {
-        productId: 'platano-barahonero',
-        name: 'Plátano barahonero',
-        unit: 'unidad',
-        qty: 400,
-        unitPrice: 12,
-      },
-      {
-        productId: 'yuca-blanca',
-        name: 'Yuca blanca',
-        unit: 'lb',
-        qty: 150,
-        unitPrice: 21,
-      },
+      { productId: 'platano-barahonero', name: 'Plátano barahonero', unit: 'unidad', qty: 400, unitPrice: 12 },
+      { productId: 'yuca-blanca', name: 'Yuca blanca', unit: 'lb', qty: 150, unitPrice: 21 },
     ],
     fulfillment: 'delivery',
     deliveryFee: 250,
@@ -618,13 +830,7 @@ export const initialOrders: Order[] = [
     producerId: 'p4',
     date: '2026-11-22T10:00:00',
     items: [
-      {
-        productId: 'cafe-tostado',
-        name: 'Café tostado en grano',
-        unit: 'lb',
-        qty: 30,
-        unitPrice: 410,
-      },
+      { productId: 'cafe-tostado', name: 'Café tostado en grano', unit: 'lb', qty: 30, unitPrice: 410 },
     ],
     fulfillment: 'pickup',
     deliveryFee: 0,
@@ -649,92 +855,21 @@ export type PlatformUser = {
 }
 
 export const platformUsers: PlatformUser[] = [
-  {
-    id: 'u1',
-    name: 'María Rodríguez',
-    email: 'maria.rodriguez@correo.do',
-    role: 'comprador',
-    buyerType: 'individual',
-    province: 'Santo Domingo',
-    joined: '2025-08-02',
-    active: true,
-  },
-  {
-    id: 'u2',
-    name: 'Restaurante El Conuco',
-    email: 'compras@elconuco.do',
-    role: 'comprador',
-    buyerType: 'comercial',
-    province: 'Santo Domingo',
-    joined: '2025-04-18',
-    active: true,
-  },
-  {
-    id: 'u3',
-    name: 'Colmado La Esquina',
-    email: 'laesquina@correo.do',
-    role: 'comprador',
-    buyerType: 'comercial',
-    province: 'La Vega',
-    joined: '2025-09-10',
-    active: true,
-  },
-  {
-    id: 'u4',
-    name: 'Pedro Almonte',
-    email: 'pedro.almonte@correo.do',
-    role: 'comprador',
-    buyerType: 'individual',
-    province: 'Santo Domingo',
-    joined: '2025-10-01',
-    active: false,
-  },
-  {
-    id: 'u5',
-    name: 'Supermercado Bravo Express',
-    email: 'proveedores@bravo.do',
-    role: 'comprador',
-    buyerType: 'comercial',
-    province: 'Santiago',
-    joined: '2025-02-27',
-    active: true,
-  },
-  {
-    id: 'p1',
-    name: 'Ramón Peralta · Finca Los Pinos',
-    email: 'ramon@losPinos.do',
-    role: 'productor',
-    province: 'La Vega',
-    joined: '2025-03-14',
-    active: true,
-  },
-  {
-    id: 'p2',
-    name: 'Luisa Fernández · Agro Cibao Verde',
-    email: 'luisa@cibaoverde.do',
-    role: 'productor',
-    province: 'Espaillat',
-    joined: '2025-05-02',
-    active: true,
-  },
-  {
-    id: 'p3',
-    name: 'Héctor Báez · Mangos del Sur',
-    email: 'hector@mangosdelsur.do',
-    role: 'productor',
-    province: 'Peravia',
-    joined: '2025-01-20',
-    active: true,
-  },
-  {
-    id: 'p4',
-    name: 'Ana Taveras · Café Montaña Alta',
-    email: 'ana@montanaalta.do',
-    role: 'productor',
-    province: 'La Vega',
-    joined: '2025-07-11',
-    active: true,
-  },
+  { id: 'u1', name: 'María Rodríguez', email: 'maria.rodriguez@correo.do', role: 'comprador', buyerType: 'individual', province: 'Santo Domingo', joined: '2025-08-02', active: true },
+  { id: 'u2', name: 'Restaurante El Conuco', email: 'compras@elconuco.do', role: 'comprador', buyerType: 'comercial', province: 'Santo Domingo', joined: '2025-04-18', active: true },
+  { id: 'u3', name: 'Colmado La Esquina', email: 'laesquina@correo.do', role: 'comprador', buyerType: 'comercial', province: 'La Vega', joined: '2025-09-10', active: true },
+  { id: 'u4', name: 'Pedro Almonte', email: 'pedro.almonte@correo.do', role: 'comprador', buyerType: 'individual', province: 'Santo Domingo', joined: '2025-10-01', active: false },
+  { id: 'u5', name: 'Supermercado Bravo Express', email: 'proveedores@bravo.do', role: 'comprador', buyerType: 'comercial', province: 'Santiago', joined: '2025-02-27', active: true },
+  { id: 'p1', name: 'Ramón Peralta · Finca Los Pinos', email: 'ramon@losPinos.do', role: 'productor', province: 'La Vega', joined: '2025-03-14', active: true },
+  { id: 'p2', name: 'Luisa Fernández · Agro Cibao Verde', email: 'luisa@cibaoverde.do', role: 'productor', province: 'Espaillat', joined: '2025-05-02', active: true },
+  { id: 'p3', name: 'Héctor Báez · Mangos del Sur', email: 'hector@mangosdelsur.do', role: 'productor', province: 'Peravia', joined: '2025-01-20', active: true },
+  { id: 'p4', name: 'Ana Taveras · Café Montaña Alta', email: 'ana@montanaalta.do', role: 'productor', province: 'La Vega', joined: '2025-07-11', active: true },
+  { id: 'p5', name: 'Carlos Méndez · Agro Valle del Sur', email: 'carlos@agrovallesur.do', role: 'productor', province: 'San Cristóbal', joined: '2025-06-12', active: true },
+  { id: 'p6', name: 'José Manuel Reyes · Finca El Granero', email: 'jose@fincaelgranero.do', role: 'productor', province: 'San Juan', joined: '2025-04-20', active: true },
+  { id: 'p7', name: 'Maribel Sánchez · Cosechas de Azua', email: 'maribel@cosechasdeazua.do', role: 'productor', province: 'Azua', joined: '2025-08-05', active: true },
+  { id: 'p8', name: 'Andrés Féliz · Frutos de la Costa', email: 'andres@frutosdelacosta.do', role: 'productor', province: 'Barahona', joined: '2025-02-18', active: true },
+  { id: 'p9', name: 'Rafael de la Cruz · Hacienda La Esperanza', email: 'rafael@haciendalaesperanza.do', role: 'productor', province: 'Monte Plata', joined: '2025-09-14', active: true },
+  { id: 'p10', name: 'Daniela Rodríguez · Agro Norte Fresco', email: 'daniela@agronortefresco.do', role: 'productor', province: 'Santiago', joined: '2025-05-27', active: true },
 ]
 
 // ESTADOS Y SEGUIMIENTO DE PEDIDOS
@@ -749,24 +884,10 @@ export const statusLabels: Record<OrderStatus, string> = {
   cancelado: 'Cancelado',
 }
 
-export function getStatusFlow(
-  fulfillment: Fulfillment
-): OrderStatus[] {
+export function getStatusFlow(fulfillment: Fulfillment): OrderStatus[] {
   return fulfillment === 'delivery'
-    ? [
-        'pendiente',
-        'confirmado',
-        'preparando',
-        'en_camino',
-        'entregado',
-      ]
-    : [
-        'pendiente',
-        'confirmado',
-        'preparando',
-        'listo_recoger',
-        'entregado',
-      ]
+    ? ['pendiente', 'confirmado', 'preparando', 'en_camino', 'entregado']
+    : ['pendiente', 'confirmado', 'preparando', 'listo_recoger', 'entregado']
 }
 
 // PRODUCTORES REGISTRADOS
@@ -783,10 +904,7 @@ type RegisteredProducer = {
 
 export function getProducers(): Producer[] {
   const result = new Map<string, Producer>(
-    producers.map((producer) => [
-      producer.id,
-      producer,
-    ])
+    producers.map((producer) => [producer.id, producer])
   )
 
   if (typeof window === 'undefined') {
@@ -794,12 +912,8 @@ export function getProducers(): Producer[] {
   }
 
   try {
-    const savedUsers = localStorage.getItem(
-      'agroquisqueya-users-v1'
-    )
-
-    const users: RegisteredProducer[] =
-      savedUsers ? JSON.parse(savedUsers) : []
+    const savedUsers = localStorage.getItem('agroquisqueya-users-v1')
+    const users: RegisteredProducer[] = savedUsers ? JSON.parse(savedUsers) : []
 
     if (Array.isArray(users)) {
       for (const user of users) {
@@ -825,12 +939,8 @@ export function getProducers(): Producer[] {
       }
     }
 
-    const savedSettings = localStorage.getItem(
-      'agroquisqueya-producers-v1'
-    )
-
-    const settings: Producer[] =
-      savedSettings ? JSON.parse(savedSettings) : []
+    const savedSettings = localStorage.getItem('agroquisqueya-producers-v1')
+    const settings: Producer[] = savedSettings ? JSON.parse(savedSettings) : []
 
     if (Array.isArray(settings)) {
       for (const producer of settings) {
@@ -843,21 +953,14 @@ export function getProducers(): Producer[] {
       }
     }
   } catch (error) {
-    console.error(
-      'Error al recuperar los productores:',
-      error
-    )
+    console.error('Error al recuperar los productores:', error)
   }
 
   return Array.from(result.values())
 }
 
-export function getProducer(
-  id: string
-): Producer | undefined {
-  return getProducers().find(
-    (producer) => producer.id === id
-  )
+export function getProducer(id: string): Producer | undefined {
+  return getProducers().find((producer) => producer.id === id)
 }
 
 // FUNCIONES DE PRODUCTOS Y PRECIOS
@@ -870,10 +973,7 @@ export function getUnitPrice(
   product: Pick<Product, 'price' | 'wholesale'>,
   qty: number
 ) {
-  if (
-    product.wholesale &&
-    qty >= product.wholesale.minQty
-  ) {
+  if (product.wholesale && qty >= product.wholesale.minQty) {
     return product.wholesale.price
   }
 
@@ -882,28 +982,15 @@ export function getUnitPrice(
 
 // CÁLCULOS DE PEDIDOS Y COMISIONES
 
-export function orderSubtotal(
-  order: Pick<Order, 'items'>
-) {
-  return order.items.reduce(
-    (sum, i) => sum + i.qty * i.unitPrice,
-    0
-  )
+export function orderSubtotal(order: Pick<Order, 'items'>) {
+  return order.items.reduce((sum, i) => sum + i.qty * i.unitPrice, 0)
 }
 
-export function orderCommission(
-  order: Pick<Order, 'items'>
-) {
-  return (
-    Math.round(
-      orderSubtotal(order) * COMMISSION_RATE * 100
-    ) / 100
-  )
+export function orderCommission(order: Pick<Order, 'items'>) {
+  return Math.round(orderSubtotal(order) * COMMISSION_RATE * 100) / 100
 }
 
-export function orderTotal(
-  order: Pick<Order, 'items' | 'deliveryFee'>
-) {
+export function orderTotal(order: Pick<Order, 'items' | 'deliveryFee'>) {
   return orderSubtotal(order) + order.deliveryFee
 }
 

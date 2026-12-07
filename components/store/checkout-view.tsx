@@ -405,6 +405,7 @@ export function CheckoutView() {
           delivery={delivery}
           total={total}
           savings={savings}
+          groups={groups}
         >
           <Button
             type="submit"

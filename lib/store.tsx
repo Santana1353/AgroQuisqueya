@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useLocalStorage } from '@/lib/use-local-storage'
@@ -38,6 +37,33 @@ export type CartItem = {
   qty: number
 }
 
+export type CartSummaryItem = {
+  productId: string
+  name: string
+  unit: string
+  qty: number
+  unitPrice: number
+  subtotal: number
+}
+
+export type CartSummaryGroup = {
+  producerId: string
+  producerName: string
+  items: CartSummaryItem[]
+  subtotal: number
+  deliveryFee: number
+  fulfillment: Fulfillment
+  total: number
+}
+
+export type CartSummary = {
+  groups: CartSummaryGroup[]
+  productsSubtotal: number
+  deliveryTotal: number
+  total: number
+  totalItems: number
+}
+
 export type UserProfile = {
   name: string
   email: string
@@ -71,6 +97,7 @@ type AppState = {
   deleteProduct: (id: string) => void
 
   cart: CartItem[]
+  cartSummary: CartSummary
   addToCart: (productId: string, qty: number) => void
   setCartQty: (productId: string, qty: number) => void
   removeFromCart: (productId: string) => void
@@ -489,6 +516,97 @@ export function AppProvider({
     },
     []
   )
+
+  // RESUMEN DETALLADO DEL CARRITO
+
+  const cartSummary = useMemo<CartSummary>(() => {
+    const groupsMap = new Map<string, CartSummaryGroup>()
+
+    for (const item of cart) {
+      const product = products.find(
+        (p) => p.id === item.productId
+      )
+
+      if (!product) continue
+
+      const producer = getProducer(product.producerId)
+      if (!producer) continue
+
+      const unitPrice = getUnitPrice(product, item.qty)
+      const subtotal = unitPrice * item.qty
+
+      const selectedMode = fulfillment[product.producerId]
+      let mode: Fulfillment
+
+      if (
+        selectedMode === 'delivery' &&
+        producer.offersDelivery
+      ) {
+        mode = 'delivery'
+      } else if (
+        selectedMode === 'pickup' &&
+        producer.offersPickup
+      ) {
+        mode = 'pickup'
+      } else if (producer.offersDelivery) {
+        mode = 'delivery'
+      } else {
+        mode = 'pickup'
+      }
+
+      if (!groupsMap.has(product.producerId)) {
+        groupsMap.set(product.producerId, {
+          producerId: product.producerId,
+          producerName: producer.name,
+          items: [],
+          subtotal: 0,
+          deliveryFee:
+            mode === 'delivery'
+              ? producer.deliveryFee
+              : 0,
+          fulfillment: mode,
+          total: 0,
+        })
+      }
+
+      const group = groupsMap.get(product.producerId)!
+
+      group.items.push({
+        productId: product.id,
+        name: product.name,
+        unit: product.unit,
+        qty: item.qty,
+        unitPrice,
+        subtotal,
+      })
+
+      group.subtotal += subtotal
+      group.total = group.subtotal + group.deliveryFee
+    }
+
+    const groups = Array.from(groupsMap.values())
+
+    const productsSubtotal = groups.reduce(
+      (sum, group) => sum + group.subtotal,
+      0
+    )
+
+    const deliveryTotal = groups.reduce(
+      (sum, group) => sum + group.deliveryFee,
+      0
+    )
+
+    return {
+      groups,
+      productsSubtotal,
+      deliveryTotal,
+      total: productsSubtotal + deliveryTotal,
+      totalItems: cart.reduce(
+        (sum, item) => sum + item.qty,
+        0
+      ),
+    }
+  }, [cart, products, fulfillment])
 
   // CREAR PEDIDOS
 
@@ -1045,6 +1163,7 @@ export function AppProvider({
       saveProduct,
       deleteProduct,
       cart,
+      cartSummary,
       addToCart,
       setCartQty,
       removeFromCart,
@@ -1070,6 +1189,7 @@ export function AppProvider({
       saveProduct,
       deleteProduct,
       cart,
+      cartSummary,
       addToCart,
       setCartQty,
       removeFromCart,
