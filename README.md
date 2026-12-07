@@ -1,13 +1,84 @@
 # AgroQuisqueya
-Marketplace agrícola web responsive. Frontend Next.js, React, TypeScript y Tailwind CSS. Backend inicial Express/Node.js y SQL Server mediante mssql. Axios preparado; JWT, bcryptjs y Cloudinary son dependencias previstas, todavía sin implementar.
 
-## Ejecutar el diseño original ampliado
-En PowerShell, desde la raíz: `npm install` y `npm run dev`. Abrir http://localhost:3000. El catálogo utiliza datos locales de demostración (15 productos activos y uno inactivo). Las siete imágenes nuevas son ilustraciones originales locales, no fotografías. Precios y productores son ejemplos.
+Marketplace agrícola responsive para conectar productores de la República Dominicana con compradores individuales y comerciales.
 
-## API inicial opcional
-1. Ejecutar database/schema.sql y database/seed.sql en SQL Server Management Studio.
-2. `cd backend`; `npm install`; `Copy-Item .env.example .env`.
-3. Completar credenciales de SQL Server y habilitar TCP/IP si corresponde. `npm run dev`.
-4. Probar http://localhost:4000/api/health y http://localhost:4000/api/productos.
+## Tecnologías
 
-El frontend conserva su estado de demostración; lib/api.ts está preparado para una futura integración. No se han implementado autenticación real, persistencia de pedidos, pagos, comisiones ni subida a Cloudinary. No usar con datos reales. Las dependencias originales se conservan; si npm informa versiones no disponibles, revisar package.json y el lockfile original. El lockfile pnpm original no incluye Axios: regenerarlo si se usa pnpm.
+- Next.js App Router, React y TypeScript
+- Tailwind CSS
+- API inicial con Express
+- SQL Server
+
+## Requisitos
+
+- Node.js LTS instalado
+- npm
+- SQL Server solo si se desea preparar la base de datos y probar el backend
+
+## Ejecutar el frontend
+
+Desde la carpeta raíz:
+
+```bash
+npm install
+npm run dev
+```
+
+Abrir http://localhost:3000.
+
+## Ejecutar el backend (base inicial)
+
+En otra terminal:
+
+```bash
+cd backend
+npm install
+```
+
+Crear `backend/.env` a partir de `backend/.env.example`, completar las credenciales de SQL Server y ejecutar:
+
+```bash
+npm run dev
+```
+
+Comprobar http://localhost:4000/api/health y http://localhost:4000/api/productos.
+
+## Base de datos
+
+En SQL Server Management Studio, ejecutar en este orden:
+
+1. `database/schema.sql`
+2. `database/seed.sql`
+3. `database/commerce-schema.sql`
+
+El tercer archivo agrega las tablas iniciales para pedidos, detalle de pedidos, pagos y liquidaciones. Deben integrarse con las tablas reales de usuarios y productores cuando se conecte el módulo de autenticación.
+
+## Módulo comercial del Integrante 2
+
+El proyecto incluye el trabajo de carrito, checkout, pedidos, entrega, comisión, liquidaciones y reportes:
+
+- `/carrito`: carrito agrupado por productor y selección de delivery o recogida.
+- `/checkout`: confirmación de compra de demostración.
+- `/pedidos`: pedidos e historial del comprador.
+- `/productor/pedidos`: gestión de pedidos recibidos y avance de estados.
+- `/productor/reportes`: ventas, comisión, neto y exportación CSV.
+- `/admin/liquidaciones`: registro de montos pendientes de liquidar a productores.
+
+La comisión configurada es del 5% sobre el subtotal de los productos. El costo de entrega se suma al total del comprador, pero no forma parte de la base para calcular la comisión.
+
+Consulta `docs/MODULO_COMERCIAL.md` para ver las funcionalidades, reglas y pruebas manuales.
+
+## Limitaciones que deben conocerse
+
+- El pago es simulado: no existe una pasarela bancaria conectada. No introducir datos reales de tarjetas.
+- El carrito, los productos y los pedidos se conservan en el navegador mediante `localStorage`; no se sincronizan entre dispositivos ni usuarios.
+- La API actual solo tiene endpoints iniciales de salud y consulta de productos. Las tablas comerciales están preparadas como base, pero todavía falta conectarlas a endpoints y al frontend.
+- La aplicación usa perfiles e IDs de demostración (`u1` y `p1`). La autenticación real y la selección del productor activo deben integrarse con el módulo del Integrante 1.
+- Los avisos de correo son textos de demostración; no se ha conectado un servicio de notificaciones.
+
+## Trabajo en equipo
+
+- No trabajar directamente sobre `main`.
+- Crear una rama por módulo y actualizarla antes de empezar.
+- Subir cambios mediante commits claros y Pull Requests.
+- No subir archivos `.env`, credenciales, `node_modules`, `.next` ni la carpeta `.git`.
